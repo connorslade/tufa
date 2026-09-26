@@ -7,8 +7,9 @@ use wgpu::{
     BindGroup, BindGroupLayoutDescriptor, BindGroupLayoutEntry, BlendComponent, BlendState,
     ColorTargetState, ColorWrites, CompareFunction, DepthBiasState, DepthStencilState,
     FragmentState, IndexFormat, MultisampleState, PipelineCompilationOptions,
-    PipelineLayoutDescriptor, PrimitiveState, PrimitiveTopology, RenderPass, ShaderModule,
-    ShaderModuleDescriptor, ShaderStages, StencilState, VertexBufferLayout, VertexState,
+    PipelineLayoutDescriptor, PrimitiveState, PrimitiveTopology, PushConstantRange, RenderPass,
+    ShaderModule, ShaderModuleDescriptor, ShaderStages, StencilState, VertexBufferLayout,
+    VertexState,
 };
 
 use crate::{
@@ -44,6 +45,8 @@ pub struct RenderPipeline {
     pipeline: wgpu::RenderPipeline,
     entries: Vec<BindableResourceId>,
     bind_group: BindGroup,
+
+    push_constants: Option<Vec<u8>>,
 }
 
 #[derive(Clone)]
@@ -58,6 +61,7 @@ pub struct RenderPipelineBuilder {
 
     topology: PrimitiveTopology,
     depth_compare: CompareFunction,
+    push_constants: Option<u32>,
 }
 
 impl RenderPipeline {
@@ -71,6 +75,19 @@ impl RenderPipeline {
         }
     }
 
+    // todo: take struct not bytes
+    pub fn set_push_constants(&mut self, bytes: Vec<u8>) {
+        self.push_constants = Some(bytes);
+    }
+
+    fn init_pass(&mut self, render_pass: &mut RenderPass) {
+        render_pass.set_pipeline(&self.pipeline);
+        render_pass.set_bind_group(0, Some(&self.bind_group), &[]);
+        if let Some(data) = &self.push_constants {
+            render_pass.set_push_constants(ShaderStages::VERTEX_FRAGMENT, 0, data);
+        }
+    }
+
     pub fn draw<T>(
         &mut self,
         render_pass: &mut RenderPass,
@@ -79,9 +96,8 @@ impl RenderPipeline {
         indices: Range<u32>,
     ) {
         self.recreate_bind_group();
+        self.init_pass(render_pass);
 
-        render_pass.set_pipeline(&self.pipeline);
-        render_pass.set_bind_group(0, Some(&self.bind_group), &[]);
         render_pass.set_index_buffer(index.get().slice(..), IndexFormat::Uint32);
         render_pass.set_vertex_buffer(0, vertex.get().slice(..));
         render_pass.draw_indexed(indices, 0, 0..1);
@@ -89,10 +105,9 @@ impl RenderPipeline {
 
     pub fn draw_quad(&mut self, render_pass: &mut RenderPass, instances: Range<u32>) {
         self.recreate_bind_group();
-        let (vertex, index) = self.gpu.default_buffers();
+        self.init_pass(render_pass);
 
-        render_pass.set_pipeline(&self.pipeline);
-        render_pass.set_bind_group(0, Some(&self.bind_group), &[]);
+        let (vertex, index) = self.gpu.default_buffers();
         render_pass.set_index_buffer(index.get().slice(..), IndexFormat::Uint32);
         render_pass.set_vertex_buffer(0, vertex.get().slice(..));
         render_pass.draw_indexed(0..6, 0, instances);
@@ -105,10 +120,9 @@ impl RenderPipeline {
         range: Range<u32>,
     ) {
         self.recreate_bind_group();
-        let (vertex, index) = self.gpu.default_buffers();
+        self.init_pass(render_pass);
 
-        render_pass.set_pipeline(&self.pipeline);
-        render_pass.set_bind_group(0, Some(&self.bind_group), &[]);
+        let (vertex, index) = self.gpu.default_buffers();
         render_pass.set_index_buffer(index.get().slice(..), IndexFormat::Uint32);
         render_pass.set_vertex_buffer(0, vertex.get().slice(..));
         render_pass.set_vertex_buffer(1, instances.get().slice(..));
@@ -151,6 +165,11 @@ impl RenderPipelineBuilder {
         self
     }
 
+    pub fn push_constants(mut self, bytes: u32) -> Self {
+        self.push_constants = Some(bytes);
+        self
+    }
+
     pub fn finish(self) -> RenderPipeline {
         let device = &self.gpu.device;
 
@@ -159,10 +178,18 @@ impl RenderPipelineBuilder {
             entries: &self.bind_group_layout,
         });
 
+        let mut push_constant_ranges = Vec::new();
+        if let Some(bytes) = self.push_constants {
+            push_constant_ranges.push(PushConstantRange {
+                stages: ShaderStages::VERTEX_FRAGMENT,
+                range: 0..bytes,
+            });
+        }
+
         let layout = device.create_pipeline_layout(&PipelineLayoutDescriptor {
             label: None,
             bind_group_layouts: &[&bind_group_layout],
-            push_constant_ranges: &[],
+            push_constant_ranges: &push_constant_ranges,
         });
 
         let mut vertex_buffers = vec![self.vertex_layout];
@@ -229,6 +256,7 @@ impl RenderPipelineBuilder {
             pipeline,
             bind_group,
             entries: self.bind_group,
+            push_constants: None,
         }
     }
 }
@@ -247,6 +275,7 @@ impl Gpu {
 
             topology: PrimitiveTopology::TriangleList,
             depth_compare: CompareFunction::LessEqual,
+            push_constants: None,
         }
     }
 }

@@ -5,7 +5,7 @@ use encase::ShaderType;
 use tufa::{
     bindings::{
         buffer::{IndexBuffer, UniformBuffer, VertexBuffer},
-        texture::format::Rgba8,
+        texture::format::Color,
     },
     export::{
         egui::{Context, Key, Window},
@@ -44,7 +44,7 @@ fn main() -> Result<()> {
     let gpu = Gpu::new()?;
 
     let sampler = gpu.create_sampler(FilterMode::Nearest);
-    let texture = gpu.create_texture_2d::<Rgba8>(Vector2::repeat(64));
+    let texture = gpu.create_texture_2d::<Color>(Vector2::repeat(64));
     let image = image::load_from_memory(include_bytes!("brick.png")).unwrap();
     texture.upload(&image.into_rgba8());
 

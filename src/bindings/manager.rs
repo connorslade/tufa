@@ -32,7 +32,7 @@ impl BindingManager {
 
     pub(crate) fn mark_resource_dirty(&self, resource: &BindableResourceId) {
         let mut pipelines = self.pipelines.write();
-        for (_id, PipelineStatus { resources, dirty }) in pipelines.iter_mut() {
+        for PipelineStatus { resources, dirty } in pipelines.values_mut() {
             *dirty |= resources.contains(resource);
         }
     }

@@ -7,8 +7,8 @@ pub trait TextureFormat {
 }
 
 /// Rgba8Unorm
-pub struct Rgba8;
-impl TextureFormat for Rgba8 {
+pub struct Color;
+impl TextureFormat for Color {
     fn as_format() -> wgpu::TextureFormat {
         TEXTURE_FORMAT
     }
@@ -21,3 +21,21 @@ impl TextureFormat for Depth {
         DEPTH_TEXTURE_FORMAT
     }
 }
+
+macro_rules! texture_formats {
+    [$($name:ident => $import:ident),*] => {
+        $(
+            pub struct $name;
+            impl TextureFormat for $name {
+                fn as_format() -> wgpu::TextureFormat {
+                    wgpu::TextureFormat::$import
+                }
+            }
+        )*
+    };
+}
+
+texture_formats![
+    Ru8 => R8Uint,
+    Rf8 => R8Unorm
+];

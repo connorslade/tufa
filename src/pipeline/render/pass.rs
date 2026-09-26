@@ -1,11 +1,11 @@
 use wgpu::{
-    Color, LoadOp, Operations, RenderPass, RenderPassColorAttachment,
+    Color as DefaultColor, LoadOp, Operations, RenderPass, RenderPassColorAttachment,
     RenderPassDepthStencilAttachment, RenderPassDescriptor, StoreOp,
 };
 
 use crate::{
     bindings::texture::{
-        format::{Depth, Rgba8},
+        format::{Color, Depth},
         Texture,
     },
     gpu::Gpu,
@@ -14,7 +14,7 @@ use crate::{
 impl Gpu {
     pub fn render_pass(
         &self,
-        texture: &Texture<Rgba8>,
+        texture: &Texture<Color>,
         depth: &Texture<Depth>,
         callback: impl FnOnce(&mut RenderPass),
     ) {
@@ -33,7 +33,7 @@ impl Gpu {
                     view,
                     resolve_target: None,
                     ops: Operations {
-                        load: LoadOp::Clear(Color::BLACK),
+                        load: LoadOp::Clear(DefaultColor::BLACK),
                         store: StoreOp::Store,
                     },
                 })],

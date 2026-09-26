@@ -9,6 +9,7 @@
 - Recreate bind groups before `instance_quad`
 - Set z coords of default quad to 0
 - Bump deps, mainly egui to v0.32
+- Render pass push constants
 
 ## 0.1.2 &mdash; May 1st, 2025
 

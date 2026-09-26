@@ -25,23 +25,22 @@ pub struct Texture<Format: TextureFormat> {
     pub(crate) id: TextureId,
     texture: wgpu::Texture,
     size: Vector3<u32>,
+    pixel_size: u32,
 
     _format: PhantomData<Format>,
 }
 
 impl<Format: TextureFormat> Texture<Format> {
     pub fn upload(&self, data: &[u8]) {
-        assert_eq!(
-            data.len(),
-            self.size.iter().copied().product::<u32>() as usize * 4
-        );
+        let bytes = self.pixel_size as u64 * self.size.x as u64 * self.size.y as u64;
+        assert_eq!(data.len() as u64, bytes);
 
         self.gpu.queue.write_texture(
             self.texture.as_image_copy(),
             data,
             TexelCopyBufferLayout {
                 offset: 0,
-                bytes_per_row: Some(self.size.x * 4),
+                bytes_per_row: Some(self.size.x * self.pixel_size),
                 rows_per_image: Some(self.size.y),
             },
             Extent3d {
@@ -104,6 +103,7 @@ impl Gpu {
 
         let id = TextureId::new();
         let view = texture.create_view(&TextureViewDescriptor::default());
+        let pixel_size = Format::as_format().target_pixel_byte_cost().unwrap();
 
         self.binding_manager.add_resource(id, view);
         Texture {
@@ -111,6 +111,7 @@ impl Gpu {
             id,
             texture,
             size: Vector3::new(size.x, size.y, 1),
+            pixel_size,
             _format: PhantomData,
         }
     }
