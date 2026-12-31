@@ -25,3 +25,10 @@ pub trait Interactive {
     fn window_event(&mut self, _gcx: GraphicsCtx, _event: &WindowEvent) {}
     fn device_event(&mut self, _gcx: GraphicsCtx, _device_id: DeviceId, _event: &DeviceEvent) {}
 }
+
+impl<'a> GraphicsCtx<'a> {
+    pub fn aspect(&self) -> f32 {
+        let size = self.window.inner_size();
+        size.width as f32 / size.height as f32
+    }
+}

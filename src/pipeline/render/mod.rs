@@ -168,8 +168,8 @@ impl RenderPipelineBuilder {
         self
     }
 
-    pub fn push_constants(mut self, bytes: u32) -> Self {
-        self.push_constants = Some(bytes);
+    pub fn push_constants<T: ShaderType>(mut self) -> Self {
+        self.push_constants = Some(T::min_size().get() as u32);
         self
     }
 

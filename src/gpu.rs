@@ -40,6 +40,8 @@ pub struct GpuBuilder {
     limits: Limits,
     features: Features,
     power_preference: PowerPreference,
+
+    push_constants: u32,
 }
 
 #[derive(Default)]
@@ -74,6 +76,14 @@ impl GpuBuilder {
         )
     }
 
+    pub fn with_push_constants(self) -> Self {
+        Self {
+            features: self.features | Features::PUSH_CONSTANTS,
+            push_constants: 256,
+            ..self
+        }
+    }
+
     pub fn build(self) -> Result<Gpu> {
         let instance = Instance::new(&InstanceDescriptor::default());
         let adapter = pollster::block_on(instance.request_adapter(&RequestAdapterOptions {
@@ -84,7 +94,10 @@ impl GpuBuilder {
         let info = adapter.get_info();
 
         let (device, queue) = pollster::block_on(adapter.request_device(&DeviceDescriptor {
-            required_limits: self.limits,
+            required_limits: Limits {
+                max_push_constant_size: self.push_constants.max(self.limits.max_push_constant_size),
+                ..self.limits
+            },
             required_features: self.features,
             ..Default::default()
         }))?;
@@ -111,6 +124,7 @@ impl Gpu {
             limits: Limits::default(),
             features: Features::VERTEX_WRITABLE_STORAGE,
             power_preference: PowerPreference::None,
+            push_constants: 0,
         }
     }
 
