@@ -1,7 +1,7 @@
 use std::ops::Range;
 
 use consts::VERTEX_BUFFER_LAYOUT;
-use encase::ShaderType;
+use encase::{internal::WriteInto, ShaderType, StorageBuffer};
 use nalgebra::{Vector2, Vector4};
 use wgpu::{
     BindGroup, BindGroupLayoutDescriptor, BindGroupLayoutEntry, BlendComponent, BlendState,
@@ -75,8 +75,11 @@ impl RenderPipeline {
         }
     }
 
-    // todo: take struct not bytes
-    pub fn set_push_constants(&mut self, bytes: Vec<u8>) {
+    pub fn set_push_constants<T: ShaderType + WriteInto>(&mut self, data: &T) {
+        let mut bytes = Vec::new();
+        let mut storage = StorageBuffer::new(&mut bytes);
+        storage.write(data).unwrap();
+
         self.push_constants = Some(bytes);
     }
 
