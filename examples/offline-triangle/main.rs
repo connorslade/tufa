@@ -9,7 +9,7 @@ use tufa::{
         wgpu::{include_wgsl, ShaderStages},
     },
     gpu::Gpu,
-    misc::camera::PerspectiveCamera,
+    misc::Camera,
     pipeline::render::Vertex,
 };
 
@@ -19,7 +19,7 @@ const SIZE: Vector2<u32> = Vector2::new(1024, 1024);
 fn main() -> Result<()> {
     let gpu = Gpu::new()?;
 
-    let camera = PerspectiveCamera::default().with_position(-Vector3::z());
+    let camera = Camera::default().with_position(-Vector3::z());
     let uniform = gpu.create_uniform(&Matrix4::default());
     let vertex = gpu.create_vertex(&[
         Vertex::new(Vector4::new(0.0, 0.5, 0.0, 1.0), Vector2::new(0.0, 1.0)),

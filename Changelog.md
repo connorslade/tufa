@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.3 &mdash; Coming Soon
+## Coming Soon™
 
 - Reorganize buffer modules
 - Add crate prelude
@@ -10,6 +10,9 @@
 - Set z coords of default quad to 0
 - Bump deps, mainly egui to v0.32
 - Render pass push constants
+- Improved camera
+  - Orthographic projection
+  - Fully managed `InteractiveCamera`
 
 ## 0.1.2 &mdash; May 1st, 2025
 

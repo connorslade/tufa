@@ -1,34 +1,21 @@
 //! The pixel format of a texture.
 
-use crate::{DEPTH_TEXTURE_FORMAT, TEXTURE_FORMAT};
-
 pub trait TextureFormat {
     fn as_format() -> wgpu::TextureFormat;
-}
-
-/// Rgba8Unorm
-pub struct Color;
-impl TextureFormat for Color {
-    fn as_format() -> wgpu::TextureFormat {
-        TEXTURE_FORMAT
-    }
-}
-
-/// Depth24PlusStencil8
-pub struct Depth;
-impl TextureFormat for Depth {
-    fn as_format() -> wgpu::TextureFormat {
-        DEPTH_TEXTURE_FORMAT
-    }
+    fn bytes() -> usize;
 }
 
 macro_rules! texture_formats {
-    [$($name:ident => $import:ident),*] => {
+    [$($name:ident => ($import:ident, $bytes:literal)),*] => {
         $(
             pub struct $name;
             impl TextureFormat for $name {
                 fn as_format() -> wgpu::TextureFormat {
                     wgpu::TextureFormat::$import
+                }
+
+                fn bytes() -> usize {
+                    $bytes
                 }
             }
         )*
@@ -36,6 +23,8 @@ macro_rules! texture_formats {
 }
 
 texture_formats![
-    Ru8 => R8Uint,
-    Rf8 => R8Unorm
+    Color => (Rgba8Unorm, 4),
+    Depth => (Depth24PlusStencil8, 4),
+    Ru8 => (R8Uint, 1),
+    Rf8 => (R8Unorm, 1)
 ];

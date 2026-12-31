@@ -6,9 +6,11 @@ use winit::event::{DeviceEvent, DeviceId, WindowEvent};
 
 use crate::gpu::Gpu;
 
-pub mod egui;
-pub mod ui;
-pub mod window;
+// todo: cleanup exports
+mod egui;
+mod utils;
+mod window;
+pub use self::utils::*;
 
 #[derive(Clone)]
 pub struct GraphicsCtx<'a> {

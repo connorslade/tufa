@@ -13,19 +13,17 @@ use tufa::{
         wgpu::{include_wgsl, FilterMode, RenderPass, ShaderStages},
         winit::{
             event::{DeviceEvent, DeviceId},
-            window::{CursorGrabMode, WindowAttributes},
+            window::WindowAttributes,
         },
     },
     gpu::Gpu,
-    interactive::{GraphicsCtx, Interactive},
-    misc::camera::PerspectiveCamera,
+    interactive::{camera::InteractiveCamera, GraphicsCtx, Interactive},
     pipeline::render::{RenderPipeline, Vertex},
 };
 
 struct App {
     start: Instant,
-    camera: PerspectiveCamera,
-    camera_active: bool,
+    camera: InteractiveCamera,
     perspective_correction: bool,
     pipeline: RenderPipeline,
 
@@ -65,11 +63,10 @@ fn main() -> Result<()> {
     let index = gpu.create_index(&[0, 1, 2, 2, 3, 0]);
 
     gpu.create_window(
-        WindowAttributes::default(),
+        WindowAttributes::default().with_title("Texture Mapping"),
         App {
             start: Instant::now(),
-            camera: PerspectiveCamera::default().with_position(Vector3::z() * -2.0),
-            camera_active: true,
+            camera: InteractiveCamera::default().with_position(Vector3::z() * -2.0),
             perspective_correction: true,
             pipeline,
 
@@ -85,12 +82,6 @@ fn main() -> Result<()> {
 
 impl Interactive for App {
     fn render(&mut self, gcx: GraphicsCtx, render_pass: &mut RenderPass) {
-        if self.camera_active {
-            gcx.window.set_cursor_grab(CursorGrabMode::Locked).unwrap();
-        } else {
-            gcx.window.set_cursor_grab(CursorGrabMode::None).unwrap();
-        }
-
         let t = self.start.elapsed().as_secs_f32();
         let model = Matrix4::new_rotation(Vector3::new(t.sin(), t.cos(), 0.0) * 0.5);
 
@@ -104,22 +95,17 @@ impl Interactive for App {
             .draw(render_pass, &self.index, &self.vertex, 0..6);
     }
 
-    fn ui(&mut self, _gcx: GraphicsCtx, ctx: &Context) {
-        self.camera_active ^= ctx.input(|i| i.key_pressed(Key::Escape));
+    fn ui(&mut self, gcx: GraphicsCtx, ctx: &Context) {
+        self.camera.active_toggle(ctx, Key::Escape);
+        self.camera.update(gcx, ctx);
 
         Window::new("Texture Mapping").show(ctx, |ui| {
             ui.checkbox(&mut self.perspective_correction, "Perspective Correction");
-            self.camera.ui(ui, "Camera");
+            ui.collapsing("Camera", |ui| self.camera.ui(ui));
         });
-
-        if self.camera_active {
-            self.camera.update(ctx);
-        }
     }
 
     fn device_event(&mut self, _gcx: GraphicsCtx, _device_id: DeviceId, event: &DeviceEvent) {
-        if self.camera_active {
-            self.camera.device_event(event);
-        }
+        self.camera.device_event(event);
     }
 }

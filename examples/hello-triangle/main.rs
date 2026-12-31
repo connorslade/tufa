@@ -1,4 +1,5 @@
 use anyhow::{Ok, Result};
+use egui::Key;
 use encase::ShaderType;
 use tufa::{
     bindings::buffer::{IndexBuffer, UniformBuffer, VertexBuffer},
@@ -8,12 +9,11 @@ use tufa::{
         wgpu::{include_wgsl, RenderPass, ShaderStages},
         winit::{
             event::{DeviceEvent, DeviceId},
-            window::{CursorGrabMode, WindowAttributes},
+            window::WindowAttributes,
         },
     },
     gpu::Gpu,
-    interactive::{GraphicsCtx, Interactive},
-    misc::camera::PerspectiveCamera,
+    interactive::{camera::InteractiveCamera, GraphicsCtx, Interactive},
     pipeline::render::{RenderPipeline, Vertex},
 };
 
@@ -23,7 +23,7 @@ struct Uniform {
 }
 
 struct App {
-    camera: PerspectiveCamera,
+    camera: InteractiveCamera,
     uniform: UniformBuffer<Uniform>,
     vertex: VertexBuffer<Vertex>,
     index: IndexBuffer,
@@ -48,7 +48,9 @@ fn main() -> Result<()> {
     gpu.create_window(
         WindowAttributes::default().with_title("Simple 3d"),
         App {
-            camera: PerspectiveCamera::default().with_position(-Vector3::z()),
+            camera: InteractiveCamera::default()
+                .with_position(-Vector3::z())
+                .with_active(true),
             uniform,
             vertex,
             index,
@@ -62,9 +64,6 @@ fn main() -> Result<()> {
 
 impl Interactive for App {
     fn render(&mut self, gcx: GraphicsCtx, render_pass: &mut RenderPass) {
-        gcx.window.set_cursor_grab(CursorGrabMode::Locked).unwrap();
-        gcx.window.set_cursor_visible(false);
-
         let size = gcx.window.inner_size();
         let aspect = size.width as f32 / size.height as f32;
 
@@ -75,8 +74,9 @@ impl Interactive for App {
             .draw(render_pass, &self.index, &self.vertex, 0..3);
     }
 
-    fn ui(&mut self, _gcx: GraphicsCtx, ctx: &Context) {
-        self.camera.update(ctx);
+    fn ui(&mut self, gcx: GraphicsCtx, ctx: &Context) {
+        self.camera.active_toggle(ctx, Key::Escape);
+        self.camera.update(gcx, ctx);
     }
 
     fn device_event(&mut self, _gcx: GraphicsCtx, _device_id: DeviceId, event: &DeviceEvent) {
