@@ -9,7 +9,6 @@ use tufa::{
         egui::{emath::Numeric, Context, Slider, Ui, Window},
         nalgebra::{Vector2, Vector3},
         wgpu::{include_wgsl, RenderPass, ShaderStages},
-        winit::window::WindowAttributes,
     },
     gpu::Gpu,
     interactive::{GraphicsCtx, Interactive},
@@ -41,20 +40,18 @@ fn main() -> Result<()> {
         .bind(&uniform)
         .finish();
 
-    gpu.create_window(
-        WindowAttributes::default().with_title("Dots Example"),
-        App {
-            render,
-            compute,
+    gpu.create_window(App {
+        render,
+        compute,
 
-            ctx,
-            uniform,
-            dots,
+        ctx,
+        uniform,
+        dots,
 
-            last_frame: Instant::now(),
-            dot_count: 100,
-        },
-    )
+        last_frame: Instant::now(),
+        dot_count: 100,
+    })
+    .with_title("Dots Example")
     .run()?;
 
     Ok(())

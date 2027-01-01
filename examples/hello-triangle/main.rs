@@ -7,10 +7,7 @@ use tufa::{
         egui::Context,
         nalgebra::{Matrix4, Vector2, Vector3, Vector4},
         wgpu::{include_wgsl, RenderPass, ShaderStages},
-        winit::{
-            event::{DeviceEvent, DeviceId},
-            window::WindowAttributes,
-        },
+        winit::event::{DeviceEvent, DeviceId},
     },
     gpu::Gpu,
     interactive::{camera::InteractiveCamera, GraphicsCtx, Interactive},
@@ -45,18 +42,16 @@ fn main() -> Result<()> {
         .bind(&uniform, ShaderStages::VERTEX)
         .finish();
 
-    gpu.create_window(
-        WindowAttributes::default().with_title("Simple 3d"),
-        App {
-            camera: InteractiveCamera::default()
-                .with_position(-Vector3::z())
-                .with_active(true),
-            uniform,
-            vertex,
-            index,
-            render,
-        },
-    )
+    gpu.create_window(App {
+        camera: InteractiveCamera::default()
+            .with_position(-Vector3::z())
+            .with_active(true),
+        uniform,
+        vertex,
+        index,
+        render,
+    })
+    .with_title("Simple 3d")
     .run()?;
 
     Ok(())

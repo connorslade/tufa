@@ -1,4 +1,4 @@
-use std::f64::consts::PI;
+use std::f32::consts::PI;
 
 use egui::{ComboBox, Context, DragValue, Grid, Key, Ui, Widget};
 use nalgebra::{Matrix4, Vector3};
@@ -9,15 +9,19 @@ use crate::{
     misc::{Camera, Projection},
 };
 
-#[derive(Default)]
 pub struct InteractiveCamera {
     pub camera: Camera,
     pub active: bool,
+    pub speed: f32,
 }
 
 impl InteractiveCamera {
     pub fn with_active(self, active: bool) -> Self {
         Self { active, ..self }
+    }
+
+    pub fn with_speed(self, speed: f32) -> Self {
+        Self { speed, ..self }
     }
 
     pub fn with_position(mut self, position: Vector3<f32>) -> Self {
@@ -85,7 +89,8 @@ impl InteractiveCamera {
                 delta += direction * input.key_down(*key) as u8 as f32;
             }
 
-            self.camera.position += delta.try_normalize(0.0).unwrap_or_default() * input.stable_dt;
+            let direction = delta.try_normalize(0.0).unwrap_or_default();
+            self.camera.position += direction * self.speed * input.stable_dt;
         });
     }
 
@@ -107,9 +112,7 @@ impl InteractiveCamera {
             .min_col_width(100.0)
             .show(ui, |ui| {
                 ui.label("Position");
-                ui.horizontal(|ui| {
-                    vec3_dragger(ui, &mut self.camera.position, |x| x.speed(0.1));
-                });
+                vec3_dragger(ui, &mut self.camera.position, |x| x.speed(0.1));
                 ui.end_row();
 
                 ui.label("Angle");
@@ -135,7 +138,16 @@ impl InteractiveCamera {
                 ui.end_row();
 
                 ui.label("View");
-                angle_dragger(ui, &mut self.camera.fov).ui(ui);
+                angle_dragger(ui, &mut self.camera.fov)
+                    .range(0.0..=PI)
+                    .ui(ui);
+                ui.end_row();
+
+                ui.label("Speed");
+                DragValue::new(&mut self.speed)
+                    .speed(0.1)
+                    .range(0.0..=f32::MAX)
+                    .ui(ui);
                 ui.end_row();
             });
     }
@@ -164,6 +176,16 @@ impl From<Camera> for InteractiveCamera {
         Self {
             camera,
             ..Default::default()
+        }
+    }
+}
+
+impl Default for InteractiveCamera {
+    fn default() -> Self {
+        Self {
+            camera: Default::default(),
+            active: false,
+            speed: 1.0,
         }
     }
 }

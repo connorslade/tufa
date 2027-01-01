@@ -6,7 +6,6 @@ use tufa::{
     export::{
         nalgebra::Vector4,
         wgpu::{include_wgsl, RenderPass},
-        winit::window::WindowAttributes,
     },
     gpu::Gpu,
     interactive::{GraphicsCtx, Interactive},
@@ -58,14 +57,11 @@ fn main() -> Result<()> {
     ]);
     let index = gpu.create_index(&[0, 1, 2]);
 
-    gpu.create_window(
-        WindowAttributes::default(),
-        App {
-            pipeline,
-            vertex,
-            index,
-        },
-    )
+    gpu.create_window(App {
+        pipeline,
+        vertex,
+        index,
+    })
     .run()?;
 
     Ok(())

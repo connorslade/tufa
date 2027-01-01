@@ -7,7 +7,6 @@ use tufa::{
         encase::ShaderType,
         nalgebra::Vector2,
         wgpu::{include_wgsl, RenderPass, ShaderStages},
-        winit::{dpi::LogicalSize, window::WindowAttributes},
     },
     gpu::Gpu,
     interactive::{GraphicsCtx, Interactive},
@@ -95,21 +94,17 @@ fn main() -> Result<()> {
         .bind(&uniform, ShaderStages::FRAGMENT)
         .finish();
 
-    gpu.create_window(
-        WindowAttributes::default()
-            .with_title("Mandelbrot")
-            .with_inner_size(LogicalSize::new(1920, 1080)),
-        App {
-            uniform,
-            render,
+    gpu.create_window(App {
+        uniform,
+        render,
 
-            ctx: Uniform {
-                iters: 1000,
-                power: 2,
-                ..Uniform::default()
-            },
+        ctx: Uniform {
+            iters: 1000,
+            power: 2,
+            ..Uniform::default()
         },
-    )
+    })
+    .with_title("Mandelbrot")
     .run()?;
 
     Ok(())

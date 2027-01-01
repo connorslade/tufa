@@ -38,6 +38,16 @@ struct InnerApplication<'a> {
 }
 
 impl<T: Interactive> Window<'_, T> {
+    pub fn with_title(mut self, title: impl ToString) -> Self {
+        self.app.attributes.title = title.to_string();
+        self
+    }
+
+    pub fn with_attributes(mut self, attributes: WindowAttributes) -> Self {
+        self.app.attributes = attributes;
+        self
+    }
+
     pub fn run(mut self) -> Result<()> {
         let event_loop_builder = EventLoopBuilder::default().build()?;
         event_loop_builder.set_control_flow(ControlFlow::Wait);
@@ -217,15 +227,11 @@ impl<T> Application<'_, T> {
 }
 
 impl Gpu {
-    pub fn create_window<T: Interactive>(
-        &self,
-        attributes: WindowAttributes,
-        interactive: T,
-    ) -> Window<'_, T> {
+    pub fn create_window<T: Interactive>(&self, interactive: T) -> Window<'_, T> {
         Window {
             app: Application {
                 gpu: self.clone(),
-                attributes,
+                attributes: WindowAttributes::default(),
                 state: None,
 
                 interactive,

@@ -13,6 +13,8 @@
 - Improved camera
   - Orthographic projection
   - Fully managed `InteractiveCamera`
+- Improved window creation
+  - Use builder pattern for attributes
 
 ## 0.1.2 &mdash; May 1st, 2025
 

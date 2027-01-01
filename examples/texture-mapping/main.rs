@@ -11,10 +11,7 @@ use tufa::{
         egui::{Context, Key, Window},
         nalgebra::{Matrix4, Vector2, Vector3, Vector4},
         wgpu::{include_wgsl, FilterMode, RenderPass, ShaderStages},
-        winit::{
-            event::{DeviceEvent, DeviceId},
-            window::WindowAttributes,
-        },
+        winit::event::{DeviceEvent, DeviceId},
     },
     gpu::Gpu,
     interactive::{camera::InteractiveCamera, GraphicsCtx, Interactive},
@@ -62,19 +59,17 @@ fn main() -> Result<()> {
     ]);
     let index = gpu.create_index(&[0, 1, 2, 2, 3, 0]);
 
-    gpu.create_window(
-        WindowAttributes::default().with_title("Texture Mapping"),
-        App {
-            start: Instant::now(),
-            camera: InteractiveCamera::default().with_position(Vector3::z() * -2.0),
-            perspective_correction: true,
-            pipeline,
+    gpu.create_window(App {
+        start: Instant::now(),
+        camera: InteractiveCamera::default().with_position(Vector3::z() * -2.0),
+        perspective_correction: true,
+        pipeline,
 
-            uniform,
-            vertex,
-            index,
-        },
-    )
+        uniform,
+        vertex,
+        index,
+    })
+    .with_title("Texture Mapping")
     .run()?;
 
     Ok(())
