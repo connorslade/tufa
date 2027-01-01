@@ -27,17 +27,13 @@ fn evaluate(c: vec2<f32>) -> vec3<f32> {
     var z = vec2(0.0);
     for (var i = 0; i < N; i++) {
         z = cSq(z) + c;
-        
-        if i + 1 == N { 
-            break;
-        }
 
         if length(z) > 4.0 {
             var value = sqrt(f32(i) / f32(N));
             return hueShift(vec3(1.0, 0.0, 0.0), value * 2.0 * PI);
         }
     }
-    
+
     return vec3(0.0);
 }
 

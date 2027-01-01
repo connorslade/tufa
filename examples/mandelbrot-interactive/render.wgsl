@@ -19,7 +19,7 @@ struct Uniform {
 
     center: vec2<f32>,
     zoom: f32,
-    power: u32
+    power: f32
 }
 
 const PI: f32 = 3.1415926538;
@@ -41,20 +41,19 @@ fn evaluate(c: vec2<f32>) -> vec3<f32> {
     var z = vec2(0.0);
     for (var i = u32(0); i < ctx.iters; i++) {
         z = cPow(z, ctx.power) + c;
-        
-        if i + 1 == ctx.iters {  break; }
+
         if length(z) > 4.0 {
             var value = sqrt(f32(i) / f32(ctx.iters));
             return hueShift(vec3(1.0, 0.0, 0.0), value * 2.0 * PI);
         }
     }
-    
+
     return vec3(0.0);
 }
 
-fn cPow(z: vec2<f32>, n: u32) -> vec2<f32> {
-    var arg = atan2(z.y, z.x) * f32(n);
-    return pow(length(z), f32(n)) * vec2(cos(arg), sin(arg));
+fn cPow(z: vec2<f32>, exp: f32) -> vec2<f32> {
+    var arg = atan2(z.y, z.x) * exp;
+    return pow(length(z), exp) * vec2(cos(arg), sin(arg));
 }
 
 fn hueShift(color: vec3<f32>, hue: f32) -> vec3<f32> {

@@ -3,11 +3,9 @@ use encase::ShaderType;
 use nalgebra::{Vector2, Vector3};
 use tufa::{
     bindings::buffer::{IndexBuffer, VertexBuffer},
-    export::{
-        nalgebra::Vector4,
-        wgpu::{include_wgsl, RenderPass},
-    },
+    export::{nalgebra::Vector4, wgpu::RenderPass},
     gpu::Gpu,
+    include_shader,
     interactive::{GraphicsCtx, Interactive},
     pipeline::render::RenderPipeline,
 };
@@ -46,7 +44,7 @@ fn main() -> Result<()> {
     let gpu = Gpu::new()?;
 
     let pipeline = gpu
-        .render_pipeline(include_wgsl!("shader.wgsl"))
+        .render_pipeline(include_shader!("shader.wgsl"))
         .vertex_layout(VERTEX_LAYOUT)
         .finish();
 

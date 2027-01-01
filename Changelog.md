@@ -15,6 +15,7 @@
   - Fully managed `InteractiveCamera`
 - Improved window creation
   - Use builder pattern for attributes
+- Added include_shader! macro
 
 ## 0.1.2 &mdash; May 1st, 2025
 

@@ -8,9 +8,10 @@ use tufa::{
     export::{
         egui::{emath::Numeric, Context, Slider, Ui, Window},
         nalgebra::{Vector2, Vector3},
-        wgpu::{include_wgsl, RenderPass, ShaderStages},
+        wgpu::{RenderPass, ShaderStages},
     },
     gpu::Gpu,
+    include_shader,
     interactive::{GraphicsCtx, Interactive},
     pipeline::{compute::ComputePipeline, render::RenderPipeline},
 };
@@ -30,12 +31,12 @@ fn main() -> Result<()> {
     let dots = gpu.create_storage(&dots);
 
     let render = gpu
-        .render_pipeline(include_wgsl!("render.wgsl"))
+        .render_pipeline(include_shader!("render.wgsl"))
         .bind(&dots, ShaderStages::VERTEX_FRAGMENT)
         .bind(&uniform, ShaderStages::VERTEX_FRAGMENT)
         .finish();
     let compute = gpu
-        .compute_pipeline(include_wgsl!("compute.wgsl"))
+        .compute_pipeline(include_shader!("compute.wgsl"))
         .bind(&dots)
         .bind(&uniform)
         .finish();

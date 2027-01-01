@@ -91,7 +91,7 @@ let uniform = gpu.create_uniform(&Uniform { size: SIZE, zoom: 0.0 });
 let buffer = gpu.create_storage_empty::<Vec<u32>, Mutable>((4 * SIZE.x * SIZE.y) as u64);
 
 let mut pipeline = gpu
-    .compute_pipeline(include_wgsl!("shader.wgsl"))
+    .compute_pipeline(include_shader!("shader.wgsl"))
     .bind(&uniform)
     .bind(&buffer)
     .finish();

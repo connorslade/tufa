@@ -10,10 +10,11 @@ use tufa::{
     export::{
         egui::{Context, Key, Window},
         nalgebra::{Matrix4, Vector2, Vector3, Vector4},
-        wgpu::{include_wgsl, FilterMode, RenderPass, ShaderStages},
+        wgpu::{FilterMode, RenderPass, ShaderStages},
         winit::event::{DeviceEvent, DeviceId},
     },
     gpu::Gpu,
+    include_shader,
     interactive::{camera::InteractiveCamera, GraphicsCtx, Interactive},
     pipeline::render::{RenderPipeline, Vertex},
 };
@@ -45,7 +46,7 @@ fn main() -> Result<()> {
 
     let uniform = gpu.create_uniform(&Uniform::default());
     let pipeline = gpu
-        .render_pipeline(include_wgsl!("shader.wgsl"))
+        .render_pipeline(include_shader!("shader.wgsl"))
         .bind(&uniform, ShaderStages::VERTEX_FRAGMENT)
         .bind(&texture, ShaderStages::FRAGMENT)
         .bind(&sampler, ShaderStages::FRAGMENT)

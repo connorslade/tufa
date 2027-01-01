@@ -2,8 +2,9 @@ use anyhow::Result;
 
 use tufa::{
     bindings::buffer::mutability::Mutable,
-    export::{encase::ShaderType, nalgebra::Vector3, wgpu::include_wgsl},
+    export::{encase::ShaderType, nalgebra::Vector3},
     gpu::Gpu,
+    include_shader,
 };
 
 #[derive(ShaderType)]
@@ -22,7 +23,7 @@ fn main() -> Result<()> {
     });
 
     let mut pipeline = gpu
-        .compute_pipeline(include_wgsl!("compute.wgsl"))
+        .compute_pipeline(include_shader!("compute.wgsl"))
         .bind(&buffer)
         .finish();
 

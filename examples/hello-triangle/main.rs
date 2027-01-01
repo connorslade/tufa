@@ -6,10 +6,11 @@ use tufa::{
     export::{
         egui::Context,
         nalgebra::{Matrix4, Vector2, Vector3, Vector4},
-        wgpu::{include_wgsl, RenderPass, ShaderStages},
+        wgpu::{RenderPass, ShaderStages},
         winit::event::{DeviceEvent, DeviceId},
     },
     gpu::Gpu,
+    include_shader,
     interactive::{camera::InteractiveCamera, GraphicsCtx, Interactive},
     pipeline::render::{RenderPipeline, Vertex},
 };
@@ -38,7 +39,7 @@ fn main() -> Result<()> {
     ]);
     let index = gpu.create_index(&[0, 1, 2]);
     let render = gpu
-        .render_pipeline(include_wgsl!("shader.wgsl"))
+        .render_pipeline(include_shader!("shader.wgsl"))
         .bind(&uniform, ShaderStages::VERTEX)
         .finish();
 

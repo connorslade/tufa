@@ -6,9 +6,10 @@ use tufa::{
     bindings::buffer::mutability::Immutable,
     export::{
         nalgebra::{Matrix4, Vector2, Vector3, Vector4},
-        wgpu::{include_wgsl, ShaderStages},
+        wgpu::ShaderStages,
     },
     gpu::Gpu,
+    include_shader,
     misc::Camera,
     pipeline::render::Vertex,
 };
@@ -28,7 +29,7 @@ fn main() -> Result<()> {
     ]);
     let index = gpu.create_index(&[0, 1, 2]);
     let mut render = gpu
-        .render_pipeline(include_wgsl!("shader.wgsl"))
+        .render_pipeline(include_shader!("shader.wgsl"))
         .bind(&uniform, ShaderStages::VERTEX)
         .finish();
 

@@ -6,9 +6,10 @@ use tufa::{
         egui::{self, Context, DragValue, Slider},
         encase::ShaderType,
         nalgebra::Vector2,
-        wgpu::{include_wgsl, RenderPass, ShaderStages},
+        wgpu::{RenderPass, ShaderStages},
     },
     gpu::Gpu,
+    include_shader,
     interactive::{GraphicsCtx, Interactive},
     pipeline::render::RenderPipeline,
 };
@@ -20,7 +21,7 @@ struct Uniform {
 
     center: Vector2<f32>,
     zoom: f32,
-    power: u32,
+    power: f32,
 }
 
 struct App {
@@ -70,7 +71,7 @@ impl Interactive for App {
                 ui.separator();
 
                 ui.horizontal(|ui| {
-                    ui.add(Slider::new(&mut self.ctx.power, 2..=8).step_by(2.0));
+                    ui.add(Slider::new(&mut self.ctx.power, 1.0..=8.0));
                     ui.label("Power");
                 });
 
@@ -90,7 +91,7 @@ fn main() -> Result<()> {
 
     let uniform = gpu.create_uniform(&Uniform::default());
     let render = gpu
-        .render_pipeline(include_wgsl!("render.wgsl"))
+        .render_pipeline(include_shader!("render.wgsl"))
         .bind(&uniform, ShaderStages::FRAGMENT)
         .finish();
 
@@ -100,7 +101,7 @@ fn main() -> Result<()> {
 
         ctx: Uniform {
             iters: 1000,
-            power: 2,
+            power: 2.0,
             ..Uniform::default()
         },
     })

@@ -5,7 +5,7 @@ use egui_wgpu::ScreenDescriptor;
 use wgpu::{
     Color, CompositeAlphaMode, LoadOp, Operations, PresentMode, RenderPassColorAttachment,
     RenderPassDepthStencilAttachment, RenderPassDescriptor, StoreOp, Surface, SurfaceConfiguration,
-    Texture, TextureDescriptor, TextureDimension, TextureUsages, TextureViewDescriptor,
+    Texture, TextureDescriptor, TextureDimension, TextureUsages,
 };
 use winit::{
     application::ApplicationHandler,
@@ -133,12 +133,8 @@ impl<T: Interactive> ApplicationHandler for Application<'_, T> {
                 let output = state.surface.get_current_texture().unwrap();
 
                 self.gpu.immediate_dispatch(|encoder| {
-                    let view = output
-                        .texture
-                        .create_view(&TextureViewDescriptor::default());
-                    let depth_view = state
-                        .depth_texture
-                        .create_view(&TextureViewDescriptor::default());
+                    let view = output.texture.create_view(&Default::default());
+                    let depth_view = state.depth_texture.create_view(&Default::default());
 
                     {
                         let mut render_pass = encoder.begin_render_pass(&RenderPassDescriptor {
