@@ -37,7 +37,7 @@ impl Interactive for App {
         self.ctx.window = Vector2::new(window.width, window.height);
 
         self.uniform.upload(&self.ctx);
-        self.render.draw_quad(render_pass, 0..1);
+        self.render.quad().call(render_pass);
     }
 
     fn ui(&mut self, gcx: GraphicsCtx, ctx: &Context) {

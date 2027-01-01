@@ -88,7 +88,8 @@ impl Interactive for App {
             flags: self.perspective_correction as u32,
         });
         self.pipeline
-            .draw(render_pass, &self.index, &self.vertex, 0..6);
+            .mesh(&self.index, &self.vertex, 0..6)
+            .call(render_pass);
     }
 
     fn ui(&mut self, gcx: GraphicsCtx, ctx: &Context) {

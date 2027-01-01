@@ -44,7 +44,7 @@ fn main() -> Result<()> {
 
         uniform.upload(&(camera.view_projection(aspect) * rotation));
         gpu.render_pass(&texture, &depth, |render_pass| {
-            render.draw(render_pass, &index, &vertex, 0..3)
+            render.mesh(&index, &vertex, 0..3).call(render_pass);
         });
 
         texture.copy_to_buffer(&staging);

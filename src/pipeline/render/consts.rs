@@ -4,7 +4,7 @@ use wgpu::{VertexAttribute, VertexBufferLayout, VertexFormat, VertexStepMode};
 use super::Vertex;
 
 pub const VERTEX_BUFFER_LAYOUT: VertexBufferLayout = VertexBufferLayout {
-    array_stride: 32, // NOTE: WGSL alignment rules factor into this
+    array_stride: 4 * 6,
     step_mode: VertexStepMode::Vertex,
     attributes: &[
         VertexAttribute {

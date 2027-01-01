@@ -1,5 +1,6 @@
 use std::ops::Range;
 
+use bytemuck::{Pod, Zeroable};
 use consts::VERTEX_BUFFER_LAYOUT;
 use encase::{internal::WriteInto, ShaderType, StorageBuffer};
 use nalgebra::{Vector2, Vector4};
@@ -14,11 +15,11 @@ use wgpu::{
 
 use crate::{
     bindings::{
-        buffer::{IndexBuffer, VertexBuffer},
+        buffer::{BufferBinding, IndexBuffer, VertexBuffer},
         Bindable, BindableResourceId,
     },
     gpu::Gpu,
-    misc::ids::PipelineId,
+    misc::ids::{BufferId, PipelineId},
     DEPTH_TEXTURE_FORMAT, TEXTURE_FORMAT,
 };
 
@@ -26,7 +27,8 @@ use super::PipelineStatus;
 pub mod consts;
 pub mod pass;
 
-#[derive(Clone, Debug, ShaderType)]
+#[derive(Clone, Copy, Debug, Pod, Zeroable)]
+#[repr(C)]
 pub struct Vertex {
     pub position: Vector4<f32>,
     pub uv: Vector2<f32>,
@@ -64,6 +66,19 @@ pub struct RenderPipelineBuilder {
     push_constants: Option<u32>,
 }
 
+pub struct DrawBuilder<'a> {
+    gpu: Gpu,
+    pipeline: &'a RenderPipeline,
+
+    vertex: BufferId,
+    instance: Option<BufferId>,
+    index: BufferId,
+
+    indices: Range<u32>,
+    base_vertex: i32,
+    instances: Range<u32>,
+}
+
 impl RenderPipeline {
     fn recreate_bind_group(&mut self) {
         if self.gpu.binding_manager.get_pipeline(self.id).dirty {
@@ -83,7 +98,7 @@ impl RenderPipeline {
         self.push_constants = Some(bytes);
     }
 
-    fn init_pass(&mut self, render_pass: &mut RenderPass) {
+    fn init_pass(&self, render_pass: &mut RenderPass) {
         render_pass.set_pipeline(&self.pipeline);
         render_pass.set_bind_group(0, Some(&self.bind_group), &[]);
         if let Some(data) = &self.push_constants {
@@ -91,45 +106,73 @@ impl RenderPipeline {
         }
     }
 
-    pub fn draw<T>(
+    pub fn mesh<T>(
         &mut self,
-        render_pass: &mut RenderPass,
         index: &IndexBuffer,
         vertex: &VertexBuffer<T>,
         indices: Range<u32>,
-    ) {
+    ) -> DrawBuilder<'_> {
         self.recreate_bind_group();
-        self.init_pass(render_pass);
-
-        render_pass.set_index_buffer(index.get().slice(..), IndexFormat::Uint32);
-        render_pass.set_vertex_buffer(0, vertex.get().slice(..));
-        render_pass.draw_indexed(indices, 0, 0..1);
+        DrawBuilder::new(self, vertex, index).indices(indices)
     }
 
-    pub fn draw_quad(&mut self, render_pass: &mut RenderPass, instances: Range<u32>) {
+    pub fn quad(&mut self) -> DrawBuilder<'_> {
         self.recreate_bind_group();
-        self.init_pass(render_pass);
-
         let (vertex, index) = self.gpu.default_buffers();
-        render_pass.set_index_buffer(index.get().slice(..), IndexFormat::Uint32);
-        render_pass.set_vertex_buffer(0, vertex.get().slice(..));
-        render_pass.draw_indexed(0..6, 0, instances);
+        DrawBuilder::new(self, vertex, index)
+    }
+}
+
+impl<'a> DrawBuilder<'a> {
+    fn new<T>(pipeline: &'a RenderPipeline, vertex: &VertexBuffer<T>, index: &IndexBuffer) -> Self {
+        Self {
+            gpu: pipeline.gpu.clone(),
+            pipeline,
+
+            vertex: vertex.get_id(),
+            index: index.get_id(),
+            instance: None,
+
+            indices: 0..6,
+            base_vertex: 0,
+            instances: 0..1,
+        }
     }
 
-    pub fn instance_quad<T>(
-        &mut self,
-        render_pass: &mut RenderPass,
-        instances: &VertexBuffer<T>,
-        range: Range<u32>,
-    ) {
-        self.recreate_bind_group();
-        self.init_pass(render_pass);
+    pub fn indices(self, indices: Range<u32>) -> Self {
+        Self { indices, ..self }
+    }
 
-        let (vertex, index) = self.gpu.default_buffers();
-        render_pass.set_index_buffer(index.get().slice(..), IndexFormat::Uint32);
-        render_pass.set_vertex_buffer(0, vertex.get().slice(..));
-        render_pass.set_vertex_buffer(1, instances.get().slice(..));
-        render_pass.draw_indexed(0..6, 0, range);
+    pub fn base_vertex(self, base_vertex: i32) -> Self {
+        Self {
+            base_vertex,
+            ..self
+        }
+    }
+
+    pub fn instance<T>(self, instance: &VertexBuffer<T>, instances: Range<u32>) -> Self {
+        Self {
+            instance: Some(instance.get_id()),
+            instances,
+            ..self
+        }
+    }
+
+    pub fn instances(self, instances: Range<u32>) -> Self {
+        Self { instances, ..self }
+    }
+
+    pub fn call(self, render_pass: &mut RenderPass) {
+        self.pipeline.init_pass(render_pass);
+        let binder = &self.gpu.binding_manager;
+
+        render_pass.set_index_buffer(binder.get_buffer(self.index).slice(..), IndexFormat::Uint32);
+        render_pass.set_vertex_buffer(0, binder.get_buffer(self.vertex).slice(..));
+        if let Some(instance) = self.instance {
+            render_pass.set_vertex_buffer(1, binder.get_buffer(instance).slice(..));
+        }
+
+        render_pass.draw_indexed(self.indices, self.base_vertex, self.instances);
     }
 }
 

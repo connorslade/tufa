@@ -2,11 +2,12 @@ use std::collections::HashMap;
 
 use parking_lot::{MappedRwLockReadGuard, RwLock, RwLockReadGuard};
 use wgpu::{
-    BindGroup, BindGroupDescriptor, BindGroupEntry, BindGroupLayout, BindingResource, Device,
+    BindGroup, BindGroupDescriptor, BindGroupEntry, BindGroupLayout, BindingResource, Buffer,
+    Device,
 };
 
 use crate::{
-    misc::ids::{PipelineId, TextureCollectionId, TextureId},
+    misc::ids::{BufferId, PipelineId, TextureCollectionId, TextureId},
     pipeline::PipelineStatus,
 };
 
@@ -119,6 +120,10 @@ impl BindingManager {
         id: impl Into<BindableResourceId>,
     ) -> MappedRwLockReadGuard<'_, BindableResource> {
         RwLockReadGuard::map(self.resources.read(), |x| &x[&id.into()])
+    }
+
+    pub(crate) fn get_buffer(&self, id: BufferId) -> MappedRwLockReadGuard<'_, Buffer> {
+        RwLockReadGuard::map(self.resources.read(), |x| x[&id.into()].expect_buffer())
     }
 
     pub(crate) fn remove_resource(&self, id: impl Into<BindableResourceId>) {

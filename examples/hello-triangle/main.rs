@@ -67,7 +67,8 @@ impl Interactive for App {
         self.uniform.upload(&Uniform { transformation });
 
         self.render
-            .draw(render_pass, &self.index, &self.vertex, 0..3);
+            .mesh(&self.index, &self.vertex, 0..3)
+            .call(render_pass);
     }
 
     fn ui(&mut self, gcx: GraphicsCtx, ctx: &Context) {

@@ -61,22 +61,6 @@ impl Gpu {
             buffer: id,
         }
     }
-
-    pub fn create_index_empty(&self, size: usize) -> IndexBuffer {
-        let id = BufferId::new();
-        let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
-            label: None,
-            size: (size * std::mem::size_of::<u32>()) as u64,
-            usage: BufferUsages::COPY_DST | BufferUsages::INDEX,
-            mapped_at_creation: false,
-        });
-
-        self.binding_manager.add_resource(id, buffer);
-        IndexBuffer {
-            gpu: self.clone(),
-            buffer: id,
-        }
-    }
 }
 
 impl BufferBinding for IndexBuffer {

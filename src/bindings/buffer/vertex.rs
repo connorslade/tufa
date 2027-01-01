@@ -1,6 +1,6 @@
 use std::marker::PhantomData;
 
-use encase::{internal::WriteInto, DynamicStorageBuffer, ShaderSize, ShaderType, StorageBuffer};
+use bytemuck::Pod;
 use parking_lot::MappedRwLockReadGuard;
 use wgpu::{
     util::{BufferInitDescriptor, DeviceExt},
@@ -33,13 +33,10 @@ impl<T> VertexBuffer<T> {
 
     pub fn upload(&self, data: &[T])
     where
-        T: ShaderType + ShaderSize + WriteInto,
+        T: Pod,
     {
-        let mut buffer = Vec::new();
-        let mut storage = StorageBuffer::new(&mut buffer);
-        storage.write(&data).unwrap();
-
         let this = self.get();
+        let buffer = bytemuck::cast_slice::<_, u8>(data);
         if buffer.len() as u64 > this.size() {
             drop(this);
             let replacement = self.gpu.device.create_buffer_init(&BufferInitDescriptor {
@@ -60,37 +57,13 @@ impl<T> VertexBuffer<T> {
 impl Gpu {
     pub fn create_vertex<T>(&self, data: &[T]) -> VertexBuffer<T>
     where
-        T: ShaderType + ShaderSize + WriteInto,
+        T: Pod,
     {
-        let mut buffer = Vec::new();
-        let mut storage = DynamicStorageBuffer::new(&mut buffer);
-        storage.write(data).unwrap();
-
         let id = BufferId::new();
         let buffer = self.device.create_buffer_init(&BufferInitDescriptor {
             label: None,
             usage: BufferUsages::COPY_DST | BufferUsages::VERTEX,
-            contents: &buffer,
-        });
-
-        self.binding_manager.add_resource(id, buffer);
-        VertexBuffer {
-            gpu: self.clone(),
-            buffer: id,
-            _type: PhantomData,
-        }
-    }
-
-    pub fn create_vertex_empty<T>(&self, size: usize) -> VertexBuffer<T>
-    where
-        T: ShaderType + ShaderSize + WriteInto,
-    {
-        let id = BufferId::new();
-        let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
-            label: None,
-            size: (std::mem::size_of::<T>() * size) as u64,
-            usage: BufferUsages::COPY_DST | BufferUsages::VERTEX,
-            mapped_at_creation: false,
+            contents: &bytemuck::cast_slice(data),
         });
 
         self.binding_manager.add_resource(id, buffer);

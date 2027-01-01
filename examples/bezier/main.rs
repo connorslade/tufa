@@ -1,5 +1,5 @@
 use anyhow::{Ok, Result};
-use encase::ShaderType;
+use bytemuck::{Pod, Zeroable};
 use nalgebra::{Vector2, Vector3};
 use tufa::{
     bindings::buffer::{IndexBuffer, VertexBuffer},
@@ -34,7 +34,8 @@ struct App {
     index: IndexBuffer,
 }
 
-#[derive(ShaderType)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+#[repr(C)]
 struct Vertex {
     position: Vector4<f32>,
     bary: Vector3<f32>,
@@ -68,7 +69,8 @@ fn main() -> Result<()> {
 impl Interactive for App {
     fn render(&mut self, _gcx: GraphicsCtx, render_pass: &mut RenderPass) {
         self.pipeline
-            .draw(render_pass, &self.index, &self.vertex, 0..3);
+            .mesh(&self.index, &self.vertex, 0..3)
+            .call(render_pass);
     }
 
     fn ui(&mut self, gcx: GraphicsCtx, ctx: &egui::Context) {

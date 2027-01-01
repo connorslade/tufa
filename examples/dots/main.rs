@@ -131,7 +131,10 @@ impl Interactive for App {
 
         self.uniform.upload(&self.ctx);
         self.compute.dispatch(Vector3::new(self.dot_count, 1, 1));
-        self.render.draw_quad(render_pass, 0..self.dot_count);
+        self.render
+            .quad()
+            .instances(0..self.dot_count)
+            .call(render_pass);
     }
 }
 

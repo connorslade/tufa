@@ -12,9 +12,9 @@ pub mod pipeline;
 pub mod export {
     //! Exported types from crates tufa uses internally.
 
+    pub use {bytemuck, encase, nalgebra, wgpu};
     #[cfg(feature = "interactive")]
     pub use {egui, winit};
-    pub use {encase, nalgebra, wgpu};
 }
 
 pub mod prelude {
