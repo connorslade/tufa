@@ -1,8 +1,9 @@
+use encase::{internal::WriteInto, ShaderType, StorageBuffer};
 use nalgebra::Vector3;
 use wgpu::{
     BindGroup, BindGroupLayoutDescriptor, BindGroupLayoutEntry, ComputePassDescriptor,
-    ComputePipelineDescriptor, PipelineCompilationOptions, PipelineLayoutDescriptor, ShaderModule,
-    ShaderModuleDescriptor, ShaderStages,
+    ComputePipelineDescriptor, PipelineCompilationOptions, PipelineLayoutDescriptor,
+    PushConstantRange, ShaderModule, ShaderModuleDescriptor, ShaderStages,
 };
 
 use crate::{
@@ -20,6 +21,7 @@ pub struct ComputePipeline {
     pipeline: wgpu::ComputePipeline,
     entries: Vec<BindableResourceId>,
     bind_group: BindGroup,
+    push_constants: Option<Vec<u8>>,
 }
 
 pub struct ComputePipelineBuilder {
@@ -28,6 +30,7 @@ pub struct ComputePipelineBuilder {
     module: ShaderModule,
     bind_group_layout: Vec<BindGroupLayoutEntry>,
     entries: Vec<BindableResourceId>,
+    push_constants: Option<u32>,
 }
 
 impl ComputePipeline {
@@ -57,6 +60,14 @@ impl ComputePipeline {
         self.dispatch_callback_inner(workgroups, callback, false);
     }
 
+    pub fn set_push_constants<T: ShaderType + WriteInto>(&mut self, data: &T) {
+        let mut bytes = Vec::new();
+        let mut storage = StorageBuffer::new(&mut bytes);
+        storage.write(data).unwrap();
+
+        self.push_constants = Some(bytes);
+    }
+
     fn recreate_bind_group(&mut self) {
         if self.gpu.binding_manager.get_pipeline(self.id).dirty {
             self.bind_group = self.gpu.binding_manager.create_bind_group(
@@ -71,10 +82,14 @@ impl ComputePipeline {
         self.recreate_bind_group();
         self.gpu.dispach(
             |encoder| {
-                let mut compute_pass =
-                    encoder.begin_compute_pass(&ComputePassDescriptor::default());
+                let mut compute_pass = encoder.begin_compute_pass(&Default::default());
                 compute_pass.set_pipeline(&self.pipeline);
                 compute_pass.set_bind_group(0, Some(&self.bind_group), &[]);
+
+                if let Some(data) = &self.push_constants {
+                    compute_pass.set_push_constants(0, data);
+                }
+
                 compute_pass.dispatch_workgroups(workgroups.x, workgroups.y, workgroups.z);
             },
             immediate,
@@ -116,6 +131,11 @@ impl ComputePipelineBuilder {
         self
     }
 
+    pub fn push_constants<T: ShaderType>(mut self) -> Self {
+        self.push_constants = Some(T::min_size().get() as u32);
+        self
+    }
+
     /// Converts the pipeline builder into an actual compte pipeline
     pub fn finish(self) -> ComputePipeline {
         let device = &self.gpu.device;
@@ -124,10 +144,18 @@ impl ComputePipelineBuilder {
             entries: &self.bind_group_layout,
         });
 
+        let mut push_constant_ranges = Vec::new();
+        if let Some(bytes) = self.push_constants {
+            push_constant_ranges.push(PushConstantRange {
+                stages: ShaderStages::COMPUTE,
+                range: 0..bytes,
+            });
+        }
+
         let layout = device.create_pipeline_layout(&PipelineLayoutDescriptor {
             label: None,
             bind_group_layouts: &[&bind_group_layout],
-            push_constant_ranges: &[],
+            push_constant_ranges: &push_constant_ranges,
         });
 
         let pipeline = device.create_compute_pipeline(&ComputePipelineDescriptor {
@@ -159,6 +187,7 @@ impl ComputePipelineBuilder {
             gpu: self.gpu,
             entries: self.entries,
             pipeline,
+            push_constants: None,
         }
     }
 }
@@ -175,6 +204,7 @@ impl Gpu {
             module,
             bind_group_layout: Vec::new(),
             entries: Vec::new(),
+            push_constants: None,
         }
     }
 }

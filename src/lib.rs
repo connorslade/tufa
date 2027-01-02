@@ -26,7 +26,10 @@ pub mod prelude {
         bindings::{buffer::mutability::*, buffer::*, texture::*},
         export::wgpu::{include_wgsl, RenderPass, ShaderStages},
         gpu::Gpu,
-        pipeline::render::{RenderPipeline, Vertex},
+        pipeline::{
+            compute::ComputePipeline,
+            render::{RenderPipeline, Vertex},
+        },
     };
 
     #[cfg(feature = "interactive")]

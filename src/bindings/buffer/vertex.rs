@@ -41,7 +41,7 @@ impl<T> VertexBuffer<T> {
             drop(this);
             let replacement = self.gpu.device.create_buffer_init(&BufferInitDescriptor {
                 label: None,
-                contents: &buffer,
+                contents: buffer,
                 usage: BufferUsages::COPY_DST | BufferUsages::VERTEX,
             });
 
@@ -49,7 +49,7 @@ impl<T> VertexBuffer<T> {
             binding_manager.add_resource(self.buffer, replacement);
             binding_manager.mark_resource_dirty(&BindableResourceId::Buffer(self.buffer));
         } else {
-            self.gpu.queue.write_buffer(&this, 0, &buffer);
+            self.gpu.queue.write_buffer(&this, 0, buffer);
         }
     }
 }
@@ -63,7 +63,7 @@ impl Gpu {
         let buffer = self.device.create_buffer_init(&BufferInitDescriptor {
             label: None,
             usage: BufferUsages::COPY_DST | BufferUsages::VERTEX,
-            contents: &bytemuck::cast_slice(data),
+            contents: bytemuck::cast_slice(data),
         });
 
         self.binding_manager.add_resource(id, buffer);
