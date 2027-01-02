@@ -48,7 +48,7 @@ impl Interactive for App {
             if input.pointer.any_down() && dragging_viewport {
                 let window = gcx.window.inner_size();
                 let zoom = 4.0 / self.ctx.zoom.exp();
-                let delta = input.pointer.delta() * zoom;
+                let delta = input.pointer.delta() * zoom * 2.0;
                 self.ctx.center +=
                     Vector2::new(-delta.x, delta.y) / window.width.min(window.height) as f32;
             }

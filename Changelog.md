@@ -17,6 +17,7 @@
   - Use builder pattern for attributes
 - Added include_shader! macro
 - Fix vertex buffer field padding
+- Add fps tracker
 
 ## 0.1.2 &mdash; May 1st, 2025
 

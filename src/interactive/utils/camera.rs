@@ -1,4 +1,7 @@
-use std::f32::consts::PI;
+use std::{
+    f32::consts::PI,
+    ops::{Deref, DerefMut},
+};
 
 use egui::{ComboBox, Context, DragValue, Grid, Key, Ui, Widget};
 use nalgebra::{Matrix4, Vector3};
@@ -10,7 +13,7 @@ use crate::{
 };
 
 pub struct InteractiveCamera {
-    pub camera: Camera,
+    camera: Camera,
     pub active: bool,
     pub speed: f32,
 }
@@ -187,5 +190,19 @@ impl Default for InteractiveCamera {
             active: false,
             speed: 1.0,
         }
+    }
+}
+
+impl DerefMut for InteractiveCamera {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.camera
+    }
+}
+
+impl Deref for InteractiveCamera {
+    type Target = Camera;
+
+    fn deref(&self) -> &Self::Target {
+        &self.camera
     }
 }

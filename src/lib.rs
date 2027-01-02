@@ -23,7 +23,7 @@ pub mod prelude {
     //! See [Module prelude](https://doc.rust-lang.org/std/prelude/index.html).
 
     pub use crate::{
-        bindings::{buffer::*, texture::*},
+        bindings::{buffer::mutability::*, buffer::*, texture::*},
         export::wgpu::{include_wgsl, RenderPass, ShaderStages},
         gpu::Gpu,
         pipeline::render::{RenderPipeline, Vertex},
